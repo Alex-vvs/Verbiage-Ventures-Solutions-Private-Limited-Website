@@ -138,6 +138,8 @@ html{scroll-padding-top:calc(var(--header-h) + 16px)}
 .nav-compact .menu>li>a[aria-current="page"]{background:var(--mint-soft);color:var(--green-d)}
 .nav-compact .dd,.nav-compact .dd.mega,.nav-compact .dd.blogs,.nav-compact .dd.wide{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border:0;width:auto;min-width:0;display:none;padding:6px 0 10px;grid-template-columns:1fr}
 .nav-compact .dd::before{display:none}
+/* phone menu: a tapped item keeps focus, and the desktop "centre the dropdown" shift (-50%) must not apply here */
+.nav-compact .menu>li>.dd,.nav-compact .menu>li:hover>.dd,.nav-compact .menu>li:focus-within>.dd{transform:none!important;left:auto;right:auto}
 .nav-compact .menu>li.open>.dd{display:grid}
 @media (max-width:420px){.brand .vv-logo img{height:38px}}
 
@@ -461,7 +463,11 @@ body:has(.chat.open) .to-top{opacity:0;pointer-events:none}
 }
 
 /* ---------- Contact dropdown, quick contact actions, PDF sections ---------- */
-.cta-band{grid-template-columns:1.25fr .75fr}
+/* Small phones: the long email address may wrap instead of pushing its column off the screen */
+a[href^="mailto:"]{overflow-wrap:anywhere}
+.contact-grid>*,.foot-grid>*,.cta-band>*,.info-item>div{min-width:0}
+h1,h2,h3,p,li{overflow-wrap:break-word}
+@media (min-width:1001px){.cta-band{grid-template-columns:1.25fr .75fr}}   /* phones/tablets keep the stacked 1-column layout */
 .cta-band .btn-row{flex-direction:column;align-items:stretch}
 .cta-band .btn{justify-content:center}
 .contact-dd{width:470px}
