@@ -318,6 +318,11 @@ html{scroll-padding-top:calc(var(--header-h) + 16px)}
 .form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(110,231,183,.3)}
 .form textarea{min-height:140px;resize:vertical}
 .form-msg{grid-column:1/-1;font-size:.92rem;color:var(--muted)}
+.form .sms-consent{display:flex;gap:10px;align-items:flex-start}
+.form .sms-consent input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;padding:0;accent-color:var(--green);cursor:pointer}
+.form .sms-consent label{margin:0;font:400 .8rem/1.55 var(--ff-body);color:var(--muted,#5b6472);cursor:pointer}
+.form .sms-consent label strong{color:var(--ink);font-weight:600}
+.form .sms-consent a{color:inherit;text-decoration:underline}
 .form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .form button[disabled]{opacity:.7;cursor:wait}
 /* Cookie bar (only when Google Analytics is set up): no overlay, page stays usable */
