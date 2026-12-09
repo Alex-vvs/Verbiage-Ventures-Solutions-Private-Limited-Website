@@ -206,6 +206,61 @@
     });
   }
 
+  /* Message button (bottom right): opens a small form that posts to the same /contact.php. */
+  var chat = document.getElementById('chat');
+  if (chat) {
+    var cBtn = chat.querySelector('.chat-btn'), cPanel = chat.querySelector('.chat-panel');
+    var cForm = chat.querySelector('form'), cThanks = chat.querySelector('.chat-thanks');
+    var cMsg = cForm.querySelector('.chat-msg'), cSend = cForm.querySelector('button[type="submit"]');
+    var cElapsed = cForm.querySelector('input[name="elapsed"]'), cOpenedAt = 0;
+    var setOpen = function (open) {
+      chat.classList.toggle('open', open); cPanel.hidden = !open;
+      cBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      cBtn.setAttribute('aria-label', open ? 'Close message form' : 'Send us a message');
+      if (open) {
+        if (!cOpenedAt) cOpenedAt = Date.now();
+        var f = cForm.hidden ? cThanks : cForm.querySelector('#c-name');
+        setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 60);
+      }
+    };
+    cBtn.addEventListener('click', function () { setOpen(cPanel.hidden); });
+    chat.querySelector('.chat-close').addEventListener('click', function () { setOpen(false); cBtn.focus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cPanel.hidden) { setOpen(false); cBtn.focus(); } });
+    var cShowThanks = function (name, note) {
+      var n = cThanks.querySelector('[data-chat-name]'), p = cThanks.querySelector('.chat-note');
+      n.textContent = name ? ', ' + String(name).trim().split(/\s+/)[0] : '';
+      p.textContent = note || ''; p.hidden = !note;
+      cForm.hidden = true; cThanks.hidden = false; cForm.reset();
+      try { cThanks.focus({ preventScroll: true }); } catch (e) {}
+    };
+    cThanks.querySelector('[data-chat-again]').addEventListener('click', function () {
+      cThanks.hidden = true; cForm.hidden = false; cMsg.textContent = ''; cOpenedAt = Date.now();
+      cForm.querySelector('#c-name').focus();
+    });
+    cForm.addEventListener('submit', function (e) {
+      if (cElapsed) cElapsed.value = Math.round((Date.now() - (cOpenedAt || Date.now())) / 1000);
+      if (!window.fetch && !cForm.hasAttribute('data-demo')) return;
+      e.preventDefault();
+      var d = new FormData(cForm);
+      if (cForm.hasAttribute('data-demo')) {
+        cShowThanks(d.get('name'), 'Preview only: this copy of the site can\'t send email, so nothing was sent. On your web host, messages go straight to your inbox.');
+        return;
+      }
+      cSend.disabled = true; cMsg.textContent = 'Sending…';
+      fetch(cForm.getAttribute('action') || '/contact.php', { method: 'POST', body: d, headers: { 'Accept': 'application/json' } })
+        .then(function (r) {
+          if ((r.headers.get('content-type') || '').indexOf('application/json') === -1) throw new Error('no handler');
+          return r.json();
+        })
+        .then(function (res) {
+          if (res.ok) { cMsg.textContent = ''; cShowThanks(d.get('name'), res.preview ? res.message : ''); }
+          else cMsg.textContent = res.message || 'Please check the form and try again.';
+        })
+        .catch(function () { cMsg.textContent = 'Sorry, your message could not be sent right now. Please email us at ' + cForm.getAttribute('data-to') + '.'; })
+        .then(function () { cSend.disabled = false; });
+    });
+  }
+
   /* Google Analytics 4: loads only after the visitor clicks "Accept" (Consent Mode v2, denied by default).
      Only active when the page's <body> carries data-ga="G-..." (set at build time). */
   var gaId = document.body.getAttribute('data-ga'), bar = document.getElementById('consent');
