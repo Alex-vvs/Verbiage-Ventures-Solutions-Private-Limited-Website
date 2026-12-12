@@ -146,6 +146,29 @@
     document.querySelectorAll('[data-count]').forEach(function (c) { co.observe(c); });
   }
 
+  /* Phone is optional. When a phone number is typed, the SMS & phone call consent box appears
+     and must be ticked (contact.php checks this again). */
+  document.querySelectorAll('input[data-consent]').forEach(function (ph) {
+    var box = document.getElementById(ph.getAttribute('data-consent'));
+    if (!box) return;
+    var wrap = box.parentElement;
+    var sync = function () {
+      var need = ph.value.trim() !== '';
+      wrap.hidden = !need; box.required = need;
+      if (!need) box.checked = false;
+    };
+    ph.addEventListener('input', sync); sync();
+    var f = ph.form; if (f) f.addEventListener('reset', function () { setTimeout(sync, 0); });
+  });
+  /* Service buttons link to /contact/?service=<page>: pre-select that service in the form */
+  (function () {
+    var sel = document.getElementById('f-service');
+    var want = new URLSearchParams(location.search).get('service');
+    if (!sel || !want) return;
+    var o = sel.querySelector('option[data-slug="' + want.replace(/[^a-z0-9-]/g, '') + '"]');
+    if (o) sel.value = o.value;
+  })();
+
   /* Contact form: sent straight to our inbox by /contact.php on our own web host.
      It never opens the visitor's email app. If the script can't be reached, a message
      on the page says so and gives our email address instead. */
@@ -178,7 +201,7 @@
     });
 
     if (/[?&]sent=1/.test(location.search)) showThanks('');
-    if (/[?&]error=1/.test(location.search) && msg) msg.textContent = 'Please fill in your name, a valid email address and your message.';
+    if (/[?&]error=1/.test(location.search) && msg) msg.textContent = 'Please fill in your name, a valid email address and your phone number.';
 
     form.addEventListener('submit', function (e) {
       if (elapsed) elapsed.value = Math.round((Date.now() - openedAt) / 1000);
