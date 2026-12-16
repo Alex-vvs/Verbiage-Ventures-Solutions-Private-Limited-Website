@@ -209,8 +209,8 @@
       e.preventDefault();
       var d = new FormData(form);
       if (form.hasAttribute('data-demo')) {   // shareable preview copy: there is no server to send from
-        showThanks(d.get('name'), 'Preview only: this copy of the site can\'t send email, so nothing was sent. On your web host, messages go straight to your inbox.');
-        form.reset(); return;
+        showMsg('This preview copy of the website can\'t send messages, so nothing was sent. Please email us at ' + form.getAttribute('data-to') + ' instead.');   // no confirmation unless a message was really sent
+        return;
       }
       if (btn) btn.disabled = true;
       if (msg) msg.textContent = 'Sending…';
@@ -221,7 +221,8 @@
           return r.json();
         })
         .then(function (res) {
-          if (res.ok) { showThanks(d.get('name'), res.preview ? res.message : ''); form.reset(); if (msg) msg.textContent = ''; }
+          if (res.ok && res.preview) showMsg(res.message);   // PC preview: nothing was sent, so no confirmation
+          else if (res.ok) { showThanks(d.get('name'), ''); form.reset(); if (msg) msg.textContent = ''; }
           else showMsg(res.message || 'Please check the form and try again.');
         })
         .catch(function () { showMsg(); })
@@ -266,7 +267,7 @@
       e.preventDefault();
       var d = new FormData(cForm);
       if (cForm.hasAttribute('data-demo')) {
-        cShowThanks(d.get('name'), 'Preview only: this copy of the site can\'t send email, so nothing was sent. On your web host, messages go straight to your inbox.');
+        cMsg.textContent = 'This preview copy of the website can\'t send messages, so nothing was sent. Please email us at ' + cForm.getAttribute('data-to') + ' instead.';
         return;
       }
       cSend.disabled = true; cMsg.textContent = 'Sending…';
@@ -276,7 +277,8 @@
           return r.json();
         })
         .then(function (res) {
-          if (res.ok) { cMsg.textContent = ''; cShowThanks(d.get('name'), res.preview ? res.message : ''); }
+          if (res.ok && res.preview) cMsg.textContent = res.message;
+          else if (res.ok) { cMsg.textContent = ''; cShowThanks(d.get('name'), ''); }
           else cMsg.textContent = res.message || 'Please check the form and try again.';
         })
         .catch(function () { cMsg.textContent = 'Sorry, your message could not be sent right now. Please email us at ' + cForm.getAttribute('data-to') + '.'; })
