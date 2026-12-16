@@ -555,3 +555,18 @@ table.sample{width:100%;border-collapse:collapse;min-width:640px;font-size:.93re
 table.sample th{background:var(--ink);color:#fff;text-align:left;padding:12px 14px;font-weight:600;white-space:nowrap}
 table.sample td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
 table.sample tbody tr:nth-child(even) td{background:var(--bg-2)}
+
+/* Homepage hero: the owner's office photos, fading one into the next */
+.hero-slides{aspect-ratio:4/5}
+.hero-slides picture{position:absolute;inset:0;z-index:1}
+.hero-slides .hero-photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;opacity:0;animation:heroFade calc(var(--n) * 5s) infinite;animation-delay:calc(var(--i) * 5s - 1.2s)}
+.hero-slides picture:first-child .hero-photo{opacity:1}
+@keyframes heroFade{0%{opacity:0}4%{opacity:1}16.66%{opacity:1}21%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hero-slides .hero-photo{animation:none}.hero-slides picture:not(:first-child){display:none}}
+/* About Us: gallery of real team photos */
+.team-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+.team-gallery .tg-item{margin:0}
+.team-gallery img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:20px;box-shadow:var(--shadow)}
+.team-gallery-cap{text-align:center;color:var(--muted);margin-top:12px;font-size:.92rem}
+@media (max-width:700px){.team-gallery{grid-template-columns:1fr 1fr}.team-gallery .tg-item:last-child{display:none}}
+.founder-photo img,img.founder-photo{aspect-ratio:4/5!important;object-position:center top}
