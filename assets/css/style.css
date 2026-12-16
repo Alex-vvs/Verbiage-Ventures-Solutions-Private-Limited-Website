@@ -570,3 +570,5 @@ table.sample tbody tr:nth-child(even) td{background:var(--bg-2)}
 .team-gallery-cap{text-align:center;color:var(--muted);margin-top:12px;font-size:.92rem}
 @media (max-width:700px){.team-gallery{grid-template-columns:1fr 1fr}.team-gallery .tg-item:last-child{display:none}}
 .founder-photo img,img.founder-photo{aspect-ratio:4/5!important;object-position:center top}
+/* Homepage "Why Work With Us": 5 cards, last row of 2 centred on desktop */
+@media (min-width:1001px){.why-grid{grid-template-columns:repeat(6,1fr)}.why-grid>*{grid-column:span 2}.why-grid>:nth-child(4):nth-last-child(2){grid-column:2/span 2}}
